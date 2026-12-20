@@ -83,7 +83,9 @@
 - 메모 코드(`MISSING_REQUIRED`, `CORRECTED`, `SIGN_POSITION` 등)는 status와 별도로 `memo` 목록에 남긴다.
 - 문서 전체에 해당하는 메모(예: `SCAN_ARTIFACT`)는 문서 단위 `doc_memo` 목록에 남긴다. 필드 `memo`와 `doc_memo`는 함께 쓸 수 있다.
 - 그룹 전부가 비었을 때 메모를 칸마다 달지, 문서 단위로 한 번 달지는 가이드에서 정한다 (S07).
-- `ambiguous`일 때 저장할 값: (사용자 결정 대기)
+- `ambiguous`일 때 저장할 값 (사용자 결정, 2026-12-20): 작성 의도로 읽은 값을 value(또는 raw·normalized)에 적고 status를 `ambiguous`로 둔다. 읽은 값 외의 후보도 함께 남긴다 (후보 표기 형식은 가이드에서 정함, #5).
+  - 판단 기준: 읽은 값과 다른 후보를 함께 남겨야 가이드의 모호 사례 근거가 된다. 추측이 점수에 섞이는 문제는 평가할 때 ambiguous 칸을 빼서 막는다.
+  - 평가에서는 status가 `ambiguous`인 칸을 채점 대상에서 제외하고, 제외한 칸 수를 따로 보고한다.
 
 ### 3.1 빈칸의 저장 구조
 status가 `empty_optional` 또는 `missing_required`인 칸은 다음처럼 저장한다.
