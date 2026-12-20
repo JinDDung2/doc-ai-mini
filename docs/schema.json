@@ -1,0 +1,235 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/doc-ai-mini/schema.json",
+  "title": "doc-ai-mini 라벨 파일 (schema v0.1, docs/schema.md 5절)",
+  "description": "문서 1장당 JSON 1개. 이 파일은 형태만 검사한다. 값 사이의 관계(빈칸 구조, 조건부 그룹, 파일 이름 등)는 scripts/validate_labels.py가 검사한다.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["doc_id", "image", "schema_version", "guide_version", "labeler", "labeled_at", "fields", "doc_memo"],
+  "properties": {
+    "doc_id": {"type": "string", "pattern": "^form_\\d{3}$"},
+    "image": {"type": "string", "pattern": "^data/images/form_\\d{3}\\.png$"},
+    "schema_version": {"type": "string", "pattern": "^v\\d+\\.\\d+$"},
+    "guide_version": {"type": "string", "pattern": "^v\\d+\\.\\d+$"},
+    "labeler": {"type": "string", "pattern": "^(human_\\d{2}|ai_.+)$"},
+    "labeled_at": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?(Z|[+-]\\d{2}:\\d{2})$"
+    },
+    "fields": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "write_date", "name", "name_en", "seal_top", "birth_date", "addr_home", "addr_work",
+        "tel_home", "tel_work", "mobile", "email", "job", "sms_consent", "mail_to",
+        "applicant_name", "seal_bottom"
+      ],
+      "properties": {
+        "write_date": {"$ref": "#/$defs/field_date"},
+        "name": {"$ref": "#/$defs/field_text"},
+        "name_en": {"$ref": "#/$defs/field_name_en"},
+        "seal_top": {"$ref": "#/$defs/field_seal"},
+        "birth_date": {"$ref": "#/$defs/field_date"},
+        "addr_home": {"$ref": "#/$defs/field_addr_home"},
+        "addr_work": {"$ref": "#/$defs/field_addr_work"},
+        "tel_home": {"$ref": "#/$defs/field_tel"},
+        "tel_work": {"$ref": "#/$defs/field_tel"},
+        "mobile": {"$ref": "#/$defs/field_tel"},
+        "email": {"$ref": "#/$defs/field_text"},
+        "job": {"$ref": "#/$defs/field_job"},
+        "sms_consent": {"$ref": "#/$defs/field_sms_consent"},
+        "mail_to": {"$ref": "#/$defs/field_mail_to"},
+        "applicant_name": {"$ref": "#/$defs/field_text"},
+        "seal_bottom": {"$ref": "#/$defs/field_seal"}
+      }
+    },
+    "doc_memo": {"$ref": "#/$defs/memo_list"}
+  },
+  "$defs": {
+    "memo_code": {
+      "enum": [
+        "MISSING_REQUIRED", "FORMAT_MIXED", "PII_EXTRA", "CORRECTED", "MULTI_CHECK",
+        "PLACEHOLDER_OVERLAP", "WRONG_FIELD", "TYPO_SUSPECTED", "OUT_OF_BOX", "MARK_VARIANT",
+        "FORBIDDEN_AREA", "SIGN_POSITION", "SCAN_ARTIFACT", "AMBIGUOUS", "ILLEGIBLE", "DETAIL_EMPTY"
+      ]
+    },
+    "memo_list": {"type": "array", "items": {"$ref": "#/$defs/memo_code"}},
+    "status": {"enum": ["filled", "empty_optional", "missing_required", "ambiguous"]},
+    "nullable_string": {"type": ["string", "null"]},
+
+    "mark": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["option", "mark", "cancelled", "in_box"],
+      "properties": {
+        "option": {"type": "string"},
+        "mark": {"enum": ["check", "circle", "x", "other"]},
+        "cancelled": {"type": "boolean"},
+        "in_box": {"type": "boolean"}
+      }
+    },
+    "marks": {"type": "array", "items": {"$ref": "#/$defs/mark"}},
+
+    "field_date": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "raw", "normalized", "memo", "candidates"],
+      "properties": {
+        "status": {"$ref": "#/$defs/status"},
+        "raw": {"$ref": "#/$defs/nullable_string"},
+        "normalized": {"type": ["string", "null"], "pattern": "^\\d{4}-\\d{2}-\\d{2}$"},
+        "memo": {"$ref": "#/$defs/memo_list"},
+        "candidates": {"type": "array"}
+      }
+    },
+    "field_name_en": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "raw", "normalized", "memo", "candidates"],
+      "properties": {
+        "status": {"$ref": "#/$defs/status"},
+        "raw": {"$ref": "#/$defs/nullable_string"},
+        "normalized": {"type": ["string", "null"], "pattern": "^[A-Z]+( [A-Z]+)*$"},
+        "memo": {"$ref": "#/$defs/memo_list"},
+        "candidates": {"type": "array"}
+      }
+    },
+    "field_tel": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "raw", "normalized", "memo", "candidates"],
+      "properties": {
+        "status": {"$ref": "#/$defs/status"},
+        "raw": {"$ref": "#/$defs/nullable_string"},
+        "normalized": {"type": ["string", "null"], "pattern": "^\\d{2,3}-\\d{3,4}-\\d{4}$"},
+        "memo": {"$ref": "#/$defs/memo_list"},
+        "candidates": {"type": "array"}
+      }
+    },
+    "field_addr_home": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "raw", "normalized", "memo", "candidates"],
+      "properties": {
+        "status": {"$ref": "#/$defs/status"},
+        "raw": {"$ref": "#/$defs/nullable_string"},
+        "normalized": {
+          "oneOf": [
+            {"type": "null"},
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["base", "detail"],
+              "properties": {
+                "base": {"type": "string"},
+                "detail": {"$ref": "#/$defs/nullable_string"}
+              }
+            }
+          ]
+        },
+        "memo": {"$ref": "#/$defs/memo_list"},
+        "candidates": {"type": "array"}
+      }
+    },
+    "field_addr_work": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "raw", "normalized", "memo", "candidates"],
+      "properties": {
+        "status": {"$ref": "#/$defs/status"},
+        "raw": {"$ref": "#/$defs/nullable_string"},
+        "normalized": {
+          "oneOf": [
+            {"type": "null"},
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["base", "detail", "workplace"],
+              "properties": {
+                "base": {"type": "string"},
+                "detail": {"$ref": "#/$defs/nullable_string"},
+                "workplace": {"$ref": "#/$defs/nullable_string"}
+              }
+            }
+          ]
+        },
+        "memo": {"$ref": "#/$defs/memo_list"},
+        "candidates": {"type": "array"}
+      }
+    },
+
+    "field_text": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "value", "memo", "candidates"],
+      "properties": {
+        "status": {"$ref": "#/$defs/status"},
+        "value": {"$ref": "#/$defs/nullable_string"},
+        "memo": {"$ref": "#/$defs/memo_list"},
+        "candidates": {"type": "array"}
+      }
+    },
+    "field_seal": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "value", "memo", "candidates"],
+      "properties": {
+        "status": {"$ref": "#/$defs/status"},
+        "value": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["present", "kind", "position"],
+          "properties": {
+            "present": {"type": "boolean"},
+            "kind": {"enum": ["sign", "seal", "unknown", null]},
+            "position": {"enum": ["in_box", "on_label", "other", null]}
+          }
+        },
+        "memo": {"$ref": "#/$defs/memo_list"},
+        "candidates": {"type": "array"}
+      }
+    },
+    "field_sms_consent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "value", "marks", "memo", "candidates"],
+      "properties": {
+        "status": {"$ref": "#/$defs/status"},
+        "value": {"enum": ["수신", "거절", null]},
+        "marks": {"$ref": "#/$defs/marks"},
+        "memo": {"$ref": "#/$defs/memo_list"},
+        "candidates": {"type": "array"}
+      }
+    },
+    "field_mail_to": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "value", "marks", "memo", "candidates"],
+      "properties": {
+        "status": {"$ref": "#/$defs/status"},
+        "value": {"enum": ["home", "work", "none"]},
+        "marks": {"$ref": "#/$defs/marks"},
+        "memo": {"$ref": "#/$defs/memo_list"},
+        "candidates": {"type": "array"}
+      }
+    },
+    "field_job": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "value", "detail", "marks", "memo", "candidates"],
+      "properties": {
+        "status": {"$ref": "#/$defs/status"},
+        "value": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {"enum": ["salaried", "self_employed", "pensioner", "student", "homemaker", "professional", "other"]}
+        },
+        "detail": {"$ref": "#/$defs/nullable_string"},
+        "marks": {"$ref": "#/$defs/marks"},
+        "memo": {"$ref": "#/$defs/memo_list"},
+        "candidates": {"type": "array"}
+      }
+    }
+  }
+}
