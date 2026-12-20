@@ -1,0 +1,20 @@
+doc_id,scenario_id,persona,difficulty,tags,review_result,input_method
+form_001,S01,김하늘,쉬움,SIGN_POSITION,일치,galaxy_scan
+form_002,S02,이도윤,쉬움,SIGN_POSITION,일치,galaxy_scan
+form_003,S03,박서연,쉬움,SIGN_POSITION;AMBIGUOUS,일치,galaxy_scan
+form_004,S04,정영숙,보통,MISSING_REQUIRED,일부 다름,galaxy_scan
+form_005,S05,강지호,어려움,FORMAT_MIXED;SIGN_POSITION,일치,galaxy_scan
+form_006,S06,윤수아,어려움,PII_EXTRA;CORRECTED;SIGN_POSITION,일부 다름,galaxy_scan
+form_007,S07,임재현,어려움,MISSING_REQUIRED;SIGN_POSITION,일부 다름,galaxy_scan
+form_008,S08,한예린,어려움,CORRECTED;SIGN_POSITION,일부 다름,galaxy_scan
+form_009,S09,오태윤,어려움,MULTI_CHECK;SIGN_POSITION;AMBIGUOUS,다시 씀,galaxy_scan
+form_010,S10,서지우,어려움,PLACEHOLDER_OVERLAP;SIGN_POSITION,일치,galaxy_scan
+form_011,S11,신동현,어려움,MISSING_REQUIRED;FORMAT_MIXED;WRONG_FIELD;SIGN_POSITION;SCAN_ARTIFACT,일부 다름,galaxy_scan
+form_012,S12,권나래,어려움,MISSING_REQUIRED;SIGN_POSITION;SCAN_ARTIFACT;AMBIGUOUS,다시 씀,galaxy_scan
+form_013,S13,황보민서,어려움,FORMAT_MIXED;SIGN_POSITION,일치,galaxy_scan
+form_014,S14,조유나,어려움,OUT_OF_BOX;SIGN_POSITION,일부 다름,galaxy_scan
+form_015,S15,응우옌 티 란,어려움,FORMAT_MIXED;MARK_VARIANT;SIGN_POSITION,일치,galaxy_scan
+form_016,S16,문가은,어려움,MISSING_REQUIRED;MARK_VARIANT;SIGN_POSITION,일부 다름,galaxy_scan
+form_017,S17,배성호,어려움,MISSING_REQUIRED;FORBIDDEN_AREA;SIGN_POSITION,다시 씀,galaxy_scan
+form_018,S18,송미란,어려움,MISSING_REQUIRED;SIGN_POSITION,다시 씀,galaxy_scan
+form_019,S19,유건우,어려움,MISSING_REQUIRED;MULTI_CHECK,일치,galaxy_scan

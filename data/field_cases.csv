@@ -1,0 +1,49 @@
+scenario_id,field,code,evidence
+S01,seal_bottom,SIGN_POSITION,seal_bottom은 "있음"이고 위치가 칸 밖이므로 SIGN_POSITION
+S02,seal_bottom,SIGN_POSITION,하단 서명은 SIGN_POSITION
+S03,email,AMBIGUOUS,email은 ... examble처럼 읽히므로 AMBIGUOUS
+S03,seal_bottom,SIGN_POSITION,메모 코드 표 SIGN_POSITION: S01~S03
+S04,write_date,MISSING_REQUIRED,write_date는 null + MISSING_REQUIRED
+S05,birth_date,FORMAT_MIXED,birth_date는 원문 93.7.14 ... (FORMAT_MIXED)
+S05,seal_bottom,SIGN_POSITION,하단 서명은 SIGN_POSITION
+S06,birth_date,PII_EXTRA,뒷자리는 라벨에 남기지 않는다(PII_EXTRA)
+S06,tel_home,CORRECTED,tel_home은 지운 값이므로 null + CORRECTED
+S06,seal_bottom,SIGN_POSITION,메모 코드 표 SIGN_POSITION: S05~S18
+S07,addr_home,MISSING_REQUIRED,addr_home과 addr_work는 모두 null ... MISSING_REQUIRED
+S07,addr_work,MISSING_REQUIRED,addr_home과 addr_work는 모두 null ... MISSING_REQUIRED
+S07,seal_top,MISSING_REQUIRED,seal_top도 없음 + MISSING_REQUIRED
+S07,seal_bottom,SIGN_POSITION,메모 코드 표 SIGN_POSITION: S05~S18
+S08,mobile,CORRECTED,mobile은 고친 값 010-0915-3347 ... (CORRECTED)
+S08,seal_bottom,SIGN_POSITION,메모 코드 표 SIGN_POSITION: S05~S18
+S09,job,MULTI_CHECK,값 하나만 허용하면 null + MULTI_CHECK
+S09,name_en,AMBIGUOUS,name_en은 OH TAEYUN이며 ... AMBIGUOUS
+S09,seal_bottom,SIGN_POSITION,메모 코드 표 SIGN_POSITION: S05~S18
+S10,addr_home,PLACEHOLDER_OVERLAP,addr_home은 손글씨 주소만 ... (PLACEHOLDER_OVERLAP)
+S10,seal_bottom,SIGN_POSITION,메모 코드 표 SIGN_POSITION: S05~S18
+S11,tel_home,WRONG_FIELD,위치 기준 tel_home / 의미 기준 mobile ... 둘 다 WRONG_FIELD
+S11,mobile,WRONG_FIELD,위치 기준 tel_home / 의미 기준 mobile ... 둘 다 WRONG_FIELD
+S11,seal_top,MISSING_REQUIRED,seal_top은 없음 + MISSING_REQUIRED
+S11,name_en,FORMAT_MIXED,name_en은 원문 SHIN Dong Hyun ... (FORMAT_MIXED)
+S11,(문서 전체),SCAN_ARTIFACT,겹쳐 찍힌 다른 페이지의 글자는 어떤 필드에도 넣지 않는다(SCAN_ARTIFACT)
+S11,seal_bottom,SIGN_POSITION,메모 코드 표 SIGN_POSITION: S05~S18
+S12,sms_consent,MISSING_REQUIRED,sms_consent는 null + MISSING_REQUIRED
+S12,email,AMBIGUOUS,끝을 .com으로 썼다면 ... AMBIGUOUS
+S12,(문서 전체),SCAN_ARTIFACT,위쪽에 겹친 글자는 SCAN_ARTIFACT
+S12,seal_bottom,SIGN_POSITION,메모 코드 표 SIGN_POSITION: S05~S18
+S13,name_en,FORMAT_MIXED,name_en은 원문 Minseo Hwangbo ... (FORMAT_MIXED)
+S13,seal_bottom,SIGN_POSITION,메모 코드 표 SIGN_POSITION: S05~S18
+S14,addr_home,OUT_OF_BOX,addr_home은 넘친 부분까지 포함 ... addr_work로 넣으면 오답(OUT_OF_BOX)
+S14,seal_bottom,SIGN_POSITION,메모 코드 표 SIGN_POSITION: S05~S18
+S15,birth_date,FORMAT_MIXED,birth_date는 원문 15/08/95 ... (FORMAT_MIXED)
+S15,sms_consent,MARK_VARIANT,sms_consent는 수신이고 체크가 칸 밖이므로 MARK_VARIANT
+S15,seal_bottom,SIGN_POSITION,메모 코드 표 SIGN_POSITION: S05~S18
+S16,sms_consent,MARK_VARIANT,sms_consent는 동그라미도 선택 표시로 인정해 수신(MARK_VARIANT)
+S16,seal_top,MISSING_REQUIRED,seal_top은 없음 + MISSING_REQUIRED
+S16,seal_bottom,SIGN_POSITION,메모 코드 표 SIGN_POSITION: S05~S18
+S17,seal_top,MISSING_REQUIRED,seal_top은 없음 + MISSING_REQUIRED
+S17,(은행 확인란),FORBIDDEN_AREA,은행 확인란의 서명은 어떤 필드에도 넣지 않는다(FORBIDDEN_AREA)
+S17,seal_bottom,SIGN_POSITION,메모 코드 표 SIGN_POSITION: S05~S18
+S18,write_date,MISSING_REQUIRED,write_date는 null + MISSING_REQUIRED
+S18,seal_bottom,SIGN_POSITION,메모 코드 표 SIGN_POSITION: S05~S18
+S19,sms_consent,MULTI_CHECK,취소 표시를 판단하기 어렵다면 null + MULTI_CHECK도 허용
+S19,seal_bottom,MISSING_REQUIRED,seal_bottom은 없음 + MISSING_REQUIRED
