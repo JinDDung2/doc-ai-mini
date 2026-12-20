@@ -57,6 +57,7 @@
   - 예 (S16): `{"value": ["other"], "detail": "프리랜서 디자이너"}`
   - 예 (S09): `{"value": ["salaried", "self_employed"], "detail": null}` + `MULTI_CHECK`
 - 아무것도 체크하지 않았으면 `value`는 `[]`이고 status는 `missing_required`다.
+- 기타에 체크했지만 괄호가 비었으면 `detail`은 `null`이다. 이것을 누락으로 볼지는 가이드에서 정한다 (#5).
 
 ### 2.2 우편물 수령지(mail_to): 코드로 저장하고 기본값은 넣지 않는다
 - `value`는 코드 하나: `home`(자택) / `work`(직장) / `none`(표시 없음).
@@ -85,7 +86,8 @@
 - 그룹 전부가 비었을 때 메모를 칸마다 달지, 문서 단위로 한 번 달지는 가이드에서 정한다 (S07).
 - `ambiguous`일 때 저장할 값 (사용자 결정, 2026-12-20): 작성 의도로 읽은 값을 value(또는 raw·normalized)에 적고 status를 `ambiguous`로 둔다. 읽은 값 외의 후보도 함께 남긴다 (후보 표기 형식은 가이드에서 정함, #5).
   - 판단 기준: 읽은 값과 다른 후보를 함께 남겨야 가이드의 모호 사례 근거가 된다. 추측이 점수에 섞이는 문제는 평가할 때 ambiguous 칸을 빼서 막는다.
-  - 평가에서는 status가 `ambiguous`인 칸을 채점 대상에서 제외하고, 제외한 칸 수를 따로 보고한다.
+  - 평가에서는 **정답 라벨의** status가 `ambiguous`인 칸을 채점 대상에서 제외한다. 제외한 칸 수와 비율을 함께 보고한다.
+  - 제외 기준의 판단 기준(사용자, 2026-12-20): 제외 여부는 모델이 아니라 사람이 정한 정답에서 나와야 점수를 비교할 수 있다. 제외한 칸 수는 함께 보고해 점수가 부풀려지지 않게 한다.
 
 ### 3.1 빈칸의 저장 구조
 status가 `empty_optional` 또는 `missing_required`인 칸은 다음처럼 저장한다.
@@ -96,8 +98,10 @@ status가 `empty_optional` 또는 `missing_required`인 칸은 다음처럼 저�
 | value (일반) | `value: null` |
 | job | `value: []`, `detail: null` |
 | mail_to | `value: "none"` |
-| 체크 표시 필드의 `marks` | `[]` |
+| 체크 표시 필드의 `marks` | 종이에 표시가 하나도 없을 때만 `[]` |
 | 서명·도장 | `{"present": false, "kind": null, "position": null}` (객체는 항상 기록) |
+
+- 취소 표시만 남아 최종 선택이 없는 칸은 status와 `value`는 빈칸으로 저장하고, `marks`에는 취소 표시를 그대로 남긴다 (4.5).
 
 ## 4. 세부 규칙 (사용자 결정, 2026-12-20)
 
