@@ -1,0 +1,10 @@
+{
+  "model": "opus",
+  "advisorModel": "opus",
+  "permissions": {
+    "deny": [
+      "Read(./.env)",
+      "Bash(git push --force:*)"
+    ]
+  }
+}

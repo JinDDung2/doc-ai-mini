@@ -1,0 +1,14 @@
+# 비밀 정보
+.env
+
+# 트윈의 숨은 설정: 회고 전까지 공개하지 않음 (회고 결과는 docs/twins/에 남김)
+.twins/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+
+# 원본(마스킹 전) 문서
+data/raw/
