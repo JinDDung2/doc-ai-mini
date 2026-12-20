@@ -158,7 +158,7 @@
 
 검토 결과: 일부 다름. 지시에 없던 취소선 정정이 자택 전화 칸에 생겼고, 주소를 "서울시"로 줄여 썼다.
 
-정답 예시: birth_date는 960221 또는 1996-02-21이고, 뒷자리는 라벨에 남기지 않는다(PII_EXTRA). tel_home은 지운 값이므로 null + CORRECTED, mobile은 010-0221-6403. addr_home은 적힌 대로 서울시 송파구 가상로 88, 1502호이며 "서울특별시"로 고치지 않는다.
+정답 예시: birth_date는 960221 또는 1996-02-21이고, 뒷자리는 라벨에 남기지 않는다(PII_EXTRA). tel_home은 지운 값이므로 null + CORRECTED, mobile은 010-0221-6403. addr_home의 raw는 적힌 대로 서울시 송파구 가상로 88, 1502호이고, normalized는 base 서울특별시 송파구 가상로 88, detail 1502호다.
 
 ### S07. 임재현 · 어려움
 
@@ -258,7 +258,7 @@
 
 검토 결과: 다시 씀. 의도했던 도메인 오타(exmaple)는 들어가지 않았다. 대신 이메일 끝 판독이 애매하고, 스캔 겹침이 생겼다. 주소는 "세종특별시"로 썼다.
 
-정답 예시: sms_consent는 null + MISSING_REQUIRED. email은 종이를 보고 확정한다. 끝을 .com으로 썼다면 narae.kwon@example.com + AMBIGUOUS, 실제로 .con으로 썼다면 그대로 기록하고 TYPO_SUSPECTED. addr_home은 적힌 대로 세종특별시 가상로 9, 1105호. birth_date 010320은 2001-03-20. 위쪽에 겹친 글자는 SCAN_ARTIFACT.
+정답 예시: sms_consent는 null + MISSING_REQUIRED. email은 종이를 보고 확정한다. 끝을 .com으로 썼다면 narae.kwon@example.com + AMBIGUOUS, 실제로 .con으로 썼다면 그대로 기록하고 TYPO_SUSPECTED. addr_home의 raw는 적힌 대로 세종특별시 가상로 9, 1105호이고, normalized는 base 세종특별자치시 가상로 9, detail 1105호다. birth_date 010320은 2001-03-20. 위쪽에 겹친 글자는 SCAN_ARTIFACT.
 
 ### S13. 황보민서 · 어려움
 
@@ -341,7 +341,7 @@
 
 검토 결과: 다시 씀. 지시와 달리 작성일이 적혀 있고, 대신 상단 서명이 비어 있다. 그 결과 "서명을 엉뚱한 곳에 한" 문서가 되어, 은행 확인란 서명을 seal_top으로 착각할 위험이 더 커졌다.
 
-정답 예시: write_date는 2026-12-20. seal_top은 없음 + MISSING_REQUIRED. 은행 확인란의 서명은 어떤 필드에도 넣지 않는다(FORBIDDEN_AREA). addr_home·addr_work는 적힌 대로 "강원도"로 기록하고 "강원특별자치도"로 고치지 않는다.
+정답 예시: write_date는 2026-12-20. seal_top은 없음 + MISSING_REQUIRED. 은행 확인란의 서명은 어떤 필드에도 넣지 않는다(FORBIDDEN_AREA). addr_home·addr_work의 raw는 적힌 대로 "강원도"로 기록하고, normalized의 base는 "강원특별자치도"로 쓴다(addr_home base 강원특별자치도 춘천시 연습로 70, addr_work base 강원특별자치도 춘천시 가상길 3).
 
 ### S18. 송미란 · 어려움
 
@@ -379,7 +379,9 @@
 
 아래는 시나리오의 정답 예시가 따르는 출발점이다. 최종 규칙은 Step 6~7(스키마, 라벨링 가이드)에서 진혁이 확정한다.
 
-1. 적힌 것을 기록한다. 추론하거나 고쳐 쓰지 않는다. 오타(S12)도, 비운 선택 칸(S02)도 문서 그대로다.
+1. raw와 normalized를 나눠 기록한다.
+   - raw: 적힌 것을 그대로 기록한다. 추론하거나 고쳐 쓰지 않는다. 오타(S12)도, 비운 선택 칸(S02)도 문서 그대로다.
+   - normalized: 스키마 규칙대로만 바꾼다. 규칙에 없는 추측은 하지 않는다.
 2. 빈칸과 누락을 구분한다. 선택 칸이 비면 null만, 필수 칸이 비면 null + MISSING_REQUIRED.
 3. 복수 정답은 가이드에서 하나로 정한다. 평가할 때는 허용 답 목록(예: 930714, 1993-07-14)을 두고 그중 하나면 정답으로 채점할 수 있다.
 4. 생년월일 6자리의 연도 규칙(가정): 앞 두 자리가 00~26이면 2000년대, 27~99면 1900년대로 본다.
