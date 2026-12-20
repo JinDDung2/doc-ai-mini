@@ -76,7 +76,7 @@
 
 검토 결과: 일치. 하단 서명 위치만 지시와 다르다.
 
-정답 예시: 모든 값을 적힌 그대로 기록한다. birth_date는 원문 940312, 정규화 1994-03-12 둘 다 정답이며 스키마에서 정한 형식으로 저장한다. seal_bottom은 "있음"이고 위치가 칸 밖이므로 SIGN_POSITION을 단다.
+정답 예시: 모든 값을 적힌 그대로 기록한다. birth_date는 raw 940312, normalized 1994-03-12다. seal_bottom은 "있음"이고 위치가 칸 밖이므로 SIGN_POSITION을 단다. addr_work의 raw는 적힌 대로 (주)가상물산 재무팀, 서울특별시 중구 가상길 8이고, normalized는 base 서울특별시 중구 가상길 8, detail null, workplace (주)가상물산 재무팀이다.
 
 ### S02. 이도윤 · 쉬움
 
@@ -92,7 +92,7 @@
 
 검토 결과: 일치.
 
-정답 예시: 빈 선택 칸은 빈값(null)이고 누락이 아니다. mail_to는 "비우면 자택"이라는 가정이 있어도 라벨에는 적힌 것만 남기므로 null이다. 추론값 home은 정답이 아니다. 하단 서명은 SIGN_POSITION.
+정답 예시: 빈 선택 칸은 status empty_optional이고 누락이 아니다. 값은 스키마 3.1의 빈칸 저장 구조를 따른다. mail_to는 "비우면 자택"이라는 가정이 있어도 라벨에는 적힌 것만 남기므로 none(status empty_optional)이다. 추론값 home은 정답이 아니다. 하단 서명은 SIGN_POSITION.
 
 ### S03. 박서연 · 쉬움
 
@@ -142,7 +142,7 @@
 
 검토 결과: 일치.
 
-정답 예시: birth_date는 원문 93.7.14, 정규화 930714 또는 1993-07-14. 세 표기 모두 같은 날짜로 보는 것이 정답이다(FORMAT_MIXED). email은 jiho.kang@example.com, 하단 서명은 SIGN_POSITION.
+정답 예시: birth_date는 raw 93.7.14, normalized 1993-07-14다(FORMAT_MIXED). email은 jiho.kang@example.com, 하단 서명은 SIGN_POSITION. addr_work의 raw는 적힌 대로 가상전자 생산팀, 광주광역시 북구 가상로 5이고, normalized는 base 광주광역시 북구 가상로 5, detail null, workplace 가상전자 생산팀이다.
 
 ### S06. 윤수아 · 어려움
 
@@ -158,7 +158,7 @@
 
 검토 결과: 일부 다름. 지시에 없던 취소선 정정이 자택 전화 칸에 생겼고, 주소를 "서울시"로 줄여 썼다.
 
-정답 예시: birth_date는 960221 또는 1996-02-21이고, 뒷자리는 라벨에 남기지 않는다(PII_EXTRA). tel_home은 지운 값이므로 null + CORRECTED, mobile은 010-0221-6403. addr_home은 적힌 대로 서울시 송파구 가상로 88, 1502호이며 "서울특별시"로 고치지 않는다.
+정답 예시: birth_date는 raw 960221, normalized 1996-02-21이고, 뒷자리는 라벨에 남기지 않는다(PII_EXTRA). tel_home은 지운 값이므로 null + CORRECTED, mobile은 010-0221-6403. addr_home의 raw는 적힌 대로 서울시 송파구 가상로 88, 1502호이고, normalized는 base 서울특별시 송파구 가상로 88, detail 1502호다.
 
 ### S07. 임재현 · 어려움
 
@@ -206,7 +206,7 @@
 
 검토 결과: 다시 씀. 052 번호가 직장 전화가 아니라 자택 전화 칸에 있고, 우편물 수령지가 직장이 아니라 자택이다. 직업군 두 칸 체크는 의도대로다.
 
-정답 예시: 스키마가 목록을 허용하면 job = [급여소득자, 자영업자], 값 하나만 허용하면 null + MULTI_CHECK. tel_home은 종이에 적힌 위치대로 052-0403-1188이다. 직장 번호였을 수도 있지만 종이에는 그 근거가 없으므로 추측해서 옮기지 않는다. mail_to는 home. name_en은 OH TAEYUN이며 손글씨가 한글처럼 보이므로 AMBIGUOUS.
+정답 예시: job은 [salaried, self_employed](급여소득자, 자영업자) + MULTI_CHECK. tel_home은 종이에 적힌 위치대로 052-0403-1188이다. 직장 번호였을 수도 있지만 종이에는 그 근거가 없으므로 추측해서 옮기지 않는다. mail_to는 home. name_en은 작성 의도로 읽은 값 OH TAEYUN을 적고 status는 ambiguous로 두며, 다른 후보(OH가 한글 '애'처럼 보임)도 함께 남긴다(AMBIGUOUS). addr_work의 raw는 적힌 대로 (주)가상중공업 품질팀, 울산광역시 동구 가상길 200이고, normalized는 base 울산광역시 동구 가상길 200, detail null, workplace (주)가상중공업 품질팀이다.
 
 ## 시나리오 10~14: 칸 혼동·덮어쓰기·넘침·스캔 잡음
 
@@ -241,7 +241,7 @@
 
 검토 결과: 일부 다름. 전화 칸 혼동은 의도대로이고, 상단 서명 누락·영문명 대소문자·스캔 겹침이 더해졌다.
 
-정답 예시: 두 가지가 가능하다. ① 위치 기준: tel_home = 010-0630-1457. ② 의미 기준: mobile = 010-0630-1457, tel_home = null. 둘 다 WRONG_FIELD를 달고, 가이드에서 하나를 정한다. seal_top은 없음 + MISSING_REQUIRED. name_en은 원문 SHIN Dong Hyun 또는 정규화 SHIN DONGHYUN(FORMAT_MIXED). 겹쳐 찍힌 다른 페이지의 글자는 어떤 필드에도 넣지 않는다(SCAN_ARTIFACT).
+정답 예시: 두 가지가 가능하다. ① 위치 기준: tel_home = 010-0630-1457. ② 의미 기준: mobile = 010-0630-1457, tel_home = null. 둘 다 WRONG_FIELD를 달고, 가이드에서 하나를 정한다. seal_top은 없음 + MISSING_REQUIRED. name_en은 raw SHIN Dong Hyun, normalized SHIN DONG HYUN(FORMAT_MIXED). 겹쳐 찍힌 다른 페이지의 글자는 어떤 필드에도 넣지 않는다(SCAN_ARTIFACT).
 
 ### S12. 권나래 · 어려움
 
@@ -258,7 +258,7 @@
 
 검토 결과: 다시 씀. 의도했던 도메인 오타(exmaple)는 들어가지 않았다. 대신 이메일 끝 판독이 애매하고, 스캔 겹침이 생겼다. 주소는 "세종특별시"로 썼다.
 
-정답 예시: sms_consent는 null + MISSING_REQUIRED. email은 종이를 보고 확정한다. 끝을 .com으로 썼다면 narae.kwon@example.com + AMBIGUOUS, 실제로 .con으로 썼다면 그대로 기록하고 TYPO_SUSPECTED. addr_home은 적힌 대로 세종특별시 가상로 9, 1105호. birth_date 010320은 2001-03-20. 위쪽에 겹친 글자는 SCAN_ARTIFACT.
+정답 예시: sms_consent는 null + MISSING_REQUIRED. email은 종이를 보고 확정한다. 끝을 .com으로 썼다면 narae.kwon@example.com + AMBIGUOUS, 실제로 .con으로 썼다면 그대로 기록하고 TYPO_SUSPECTED. addr_home의 raw는 적힌 대로 세종특별시 가상로 9, 1105호이고, normalized는 base 세종특별자치시 가상로 9, detail 1105호다. birth_date 010320은 2001-03-20. 위쪽에 겹친 글자는 SCAN_ARTIFACT.
 
 ### S13. 황보민서 · 어려움
 
@@ -274,7 +274,7 @@
 
 검토 결과: 일치.
 
-정답 예시: name은 황보민서. 성과 이름을 나눈다면 성은 황보다. name_en은 원문 Minseo Hwangbo 또는 정규화 HWANGBO MINSEO 모두 허용하며 가이드에서 하나를 정한다(FORMAT_MIXED).
+정답 예시: name은 황보민서. 성과 이름을 나눈다면 성은 황보다. name_en은 raw Minseo Hwangbo, normalized HWANGBO MIN SEO(FORMAT_MIXED).
 
 ### S14. 조유나 · 어려움
 
@@ -308,7 +308,7 @@
 
 검토 결과: 일치. 문자 수신 체크가 칸 밖으로 나간 점이 추가로 관찰된다.
 
-정답 예시: name은 NGUYEN THI LAN이며 한글 성명이 없는 것은 누락이 아니다. birth_date는 원문 15/08/95, 정규화 1995-08-15 또는 950815(FORMAT_MIXED). sms_consent는 수신이고 체크가 칸 밖이므로 MARK_VARIANT. addr_work는 두 줄을 이어 한 값으로 기록한다.
+정답 예시: name은 NGUYEN THI LAN이며 한글 성명이 없는 것은 누락이 아니다. birth_date는 raw 15/08/95, normalized 1995-08-15(FORMAT_MIXED). sms_consent는 수신이고 체크가 칸 밖이므로 MARK_VARIANT. addr_work는 두 줄을 이어 한 값으로 기록한다. addr_work의 raw는 적힌 대로 (주)가상정밀 생산부, 경기도 안산시 단원구 가상공단로 40이고, normalized는 base 경기도 안산시 단원구 가상공단로 40, detail null, workplace (주)가상정밀 생산부다.
 
 ### S16. 문가은 · 어려움
 
@@ -324,7 +324,7 @@
 
 검토 결과: 일부 다름. 기타는 동그라미가 아니라 체크로 표시했고, 상단 서명이 비어 있다. 문자 수신 동그라미는 의도대로다.
 
-정답 예시: job = 기타, 기타 내용 = 프리랜서 디자이너. 스키마에 기타 내용 칸이 없다면 기타(프리랜서 디자이너)로 넣는 것도 허용한다. sms_consent는 동그라미도 선택 표시로 인정해 수신(MARK_VARIANT). seal_top은 없음 + MISSING_REQUIRED.
+정답 예시: job은 [other], detail은 프리랜서 디자이너. sms_consent는 동그라미도 선택 표시로 인정해 수신(MARK_VARIANT). seal_top은 없음 + MISSING_REQUIRED.
 
 ### S17. 배성호 · 어려움
 
@@ -341,7 +341,7 @@
 
 검토 결과: 다시 씀. 지시와 달리 작성일이 적혀 있고, 대신 상단 서명이 비어 있다. 그 결과 "서명을 엉뚱한 곳에 한" 문서가 되어, 은행 확인란 서명을 seal_top으로 착각할 위험이 더 커졌다.
 
-정답 예시: write_date는 2026-12-20. seal_top은 없음 + MISSING_REQUIRED. 은행 확인란의 서명은 어떤 필드에도 넣지 않는다(FORBIDDEN_AREA). addr_home·addr_work는 적힌 대로 "강원도"로 기록하고 "강원특별자치도"로 고치지 않는다.
+정답 예시: write_date는 2026-12-20. seal_top은 없음 + MISSING_REQUIRED. 은행 확인란의 서명은 어떤 필드에도 넣지 않는다(FORBIDDEN_AREA: 범위 밖, 라벨하지 않음, 한계로 기록. 범위를 넓히면 doc_memo로 담는다). addr_home·addr_work의 raw는 적힌 대로 "강원도"로 기록하고, normalized의 base는 "강원특별자치도"로 쓴다(addr_home base 강원특별자치도 춘천시 연습로 70, addr_work base 강원특별자치도 춘천시 가상길 3, workplace 가상건설(주) 현장사무소).
 
 ### S18. 송미란 · 어려움
 
@@ -357,7 +357,7 @@
 
 검토 결과: 다시 씀. 원래 목적이던 촬영 품질(기울기·그림자)은 스캔 과정에서 사라졌고, 대신 작성일이 비어 있다.
 
-정답 예시: write_date는 null + MISSING_REQUIRED. 나머지는 적힌 그대로다. 이미지 품질 실험이 필요하면 같은 종이를 카메라로 기울여 다시 찍어 form_018_photo.jpg로 추가하고, 정답 라벨은 같은 것을 쓴다.
+정답 예시: write_date는 null + MISSING_REQUIRED. 나머지는 적힌 그대로다. 이미지 품질 실험이 필요하면 같은 종이를 카메라로 기울여 다시 찍어 form_018_photo.jpg로 추가하고, 정답 라벨은 같은 것을 쓴다. addr_work의 raw는 적힌 대로 미란꽃집, 전북특별자치도 전주시 완산구 연습길 6이고, normalized는 base 전북특별자치도 전주시 완산구 연습길 6, detail null, workplace 미란꽃집이다.
 
 ### S19. 유건우 · 어려움
 
@@ -379,9 +379,11 @@
 
 아래는 시나리오의 정답 예시가 따르는 출발점이다. 최종 규칙은 Step 6~7(스키마, 라벨링 가이드)에서 진혁이 확정한다.
 
-1. 적힌 것을 기록한다. 추론하거나 고쳐 쓰지 않는다. 오타(S12)도, 비운 선택 칸(S02)도 문서 그대로다.
+1. raw와 normalized를 나눠 기록한다.
+   - raw: 적힌 것을 그대로 기록한다. 추론하거나 고쳐 쓰지 않는다. 오타(S12)도, 비운 선택 칸(S02)도 문서 그대로다.
+   - normalized: 스키마 규칙대로만 바꾼다. 규칙에 없는 추측은 하지 않는다.
 2. 빈칸과 누락을 구분한다. 선택 칸이 비면 null만, 필수 칸이 비면 null + MISSING_REQUIRED.
-3. 복수 정답은 가이드에서 하나로 정한다. 평가할 때는 허용 답 목록(예: 930714, 1993-07-14)을 두고 그중 하나면 정답으로 채점할 수 있다.
+3. 복수 정답은 가이드에서 하나로 정한다. normalized는 스키마가 정한 한 가지 형식만 정답이다(예: 생년월일 raw 93.7.14 → normalized 1993-07-14). 형식이 여러 가지인 원문은 raw로 남긴다.
 4. 생년월일 6자리의 연도 규칙(가정): 앞 두 자리가 00~26이면 2000년대, 27~99면 1900년대로 본다.
 5. 민감정보는 최소로 남긴다. 칸이 요구하지 않은 정보(S06의 주민번호 뒷자리)는 라벨에 넣지 않는다.
 
