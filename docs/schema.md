@@ -27,6 +27,10 @@
 | seal_bottom | 인/서명 – 하단 | required | – | value | 상 | value 구조는 4.4 |
 | bank_area | 은행 확인란(담당·결재) | forbidden | – | – | – | 범위 밖, 라벨하지 않음, 한계로 기록 (`FORBIDDEN_AREA`). 범위를 넓히면 `doc_memo`로 담는다 (사용자 결정, 2026-12-20) |
 
+### 값 형식 기준
+- 적힌 형식과 저장 형식이 달라지는 필드만 `raw+normalized`로 둔다 (8개): write_date(`2026년 12월 20일` → `2026-12-20`), name_en, birth_date, addr_home, addr_work, tel_home, tel_work, mobile.
+- 나머지 필드는 `value` 하나다.
+
 ### 중요도 등급 (사용자 결정, 2026-12-20)
 - 3단계: 상 / 중 / 하. 출발점은 R2(가정 고객의 발화)이고, 최종 등급은 사용자가 정했다.
 - 상: write_date, name, seal_top, birth_date, applicant_name, seal_bottom
