@@ -83,12 +83,14 @@
 | conditional (그룹 전부 비어 있음) | – | `missing_required` (그룹의 모든 칸) |
 | forbidden | 기록 안 함 | 기록 안 함 |
 
+- `empty_optional` 제한은 항상 필수인 필드(required)와 조건부 필수 필드(conditional)를 구분해 적용한다. required는 비어 있으면 항상 `missing_required`이고 `empty_optional`이 될 수 없다. conditional은 그룹 기준으로만 판정한다.
+
 - `ambiguous`는 적혀 있는 칸에만 쓴다. 비어 있는 칸은 `ambiguous`가 될 수 없다.
 - 정정한 칸(S06, S08)은 최종값을 기준으로 판정한다. 최종값이 남아 있으면 `filled`, 지운 값만 있고 최종값이 없으면 빈칸과 같다.
 - 메모 코드(`MISSING_REQUIRED`, `CORRECTED`, `SIGN_POSITION` 등)는 status와 별도로 `memo` 목록에 남긴다.
 - 문서 전체에 해당하는 메모(예: `SCAN_ARTIFACT`)는 문서 단위 `doc_memo` 목록에 남긴다. 필드 `memo`와 `doc_memo`는 함께 쓸 수 있다.
 - 그룹 전부가 비었을 때 메모를 칸마다 달지, 문서 단위로 한 번 달지는 가이드에서 정한다 (S07).
-- `ambiguous`일 때 저장할 값 (사용자 결정, 2026-12-20): 작성 의도로 읽은 값을 value(또는 raw·normalized)에 적고 status를 `ambiguous`로 둔다. 읽은 값 외의 후보도 함께 남긴다 (후보 표기 형식은 가이드에서 정함, #5).
+- `ambiguous`일 때 저장할 값 (사용자 결정, 2026-12-20): 작성 의도로 읽은 값을 value(또는 raw·normalized)에 적고 status를 `ambiguous`로 둔다. 읽은 값 외의 후보는 필드의 `candidates` 목록에 적는다 (가이드 G3). `ambiguous`가 아닌 칸의 `candidates`는 `[]`이다. `ambiguous`인 칸의 `candidates: []`는 판독은 불확실하지만 특정할 수 있는 후보가 없다는 뜻이다 (예: 인쇄 문구와 손글씨가 겹쳐 다른 후보를 적을 수 없는 경우).
   - 판단 기준: 읽은 값과 다른 후보를 함께 남겨야 가이드의 모호 사례 근거가 된다. 추측이 점수에 섞이는 문제는 평가할 때 ambiguous 칸을 빼서 막는다.
   - 평가에서는 **정답 라벨의** status가 `ambiguous`인 칸을 채점 대상에서 제외한다. 제외한 칸 수와 비율을 함께 보고한다.
   - 제외 기준의 판단 기준(사용자, 2026-12-20): 제외 여부는 모델이 아니라 사람이 정한 정답에서 나와야 점수를 비교할 수 있다. 제외한 칸 수는 함께 보고해 점수가 부풀려지지 않게 한다.
@@ -104,6 +106,7 @@ status가 `empty_optional` 또는 `missing_required`인 칸은 다음처럼 저�
 | mail_to | `value: "none"` |
 | 체크 표시 필드의 `marks` | 종이에 표시가 하나도 없을 때만 `[]` |
 | 서명·도장 | `{"present": false, "kind": null, "position": null}` (객체는 항상 기록) |
+| `candidates` | `[]` |
 
 - 취소 표시만 남아 최종 선택이 없는 칸은 status와 `value`는 빈칸으로 저장하고, `marks`에는 취소 표시를 그대로 남긴다 (4.5).
 
@@ -158,3 +161,61 @@ status가 `empty_optional` 또는 `missing_required`인 칸은 다음처럼 저�
 - `normalized`: `YYYY-MM-DD` 하나만 쓴다. `930714` 같은 6자리 형식은 normalized로 쓰지 않는다.
 - `raw`: 적힌 그대로 둔다 (예: `93.7.14`, `15/08/95`). 단, 앞 6자리 밖 정보는 남기지 않는다 (S06 raw `960221`).
 - 두 자리 연도와 날짜 순서의 해석 기준은 가이드에서 정한다.
+
+## 5. 라벨 파일 형식 (결정 D2, #4)
+
+- 좌표(bounding box)는 라벨하지 않는다. 칸 위치는 D4(#9)에서 서식 템플릿 영역으로 한 번만 정의한다.
+- 문서 1장당 JSON 파일 1개, 파일 이름은 문서 ID와 같다: `form_001.json` ↔ `data/images/form_001.png`
+- 저장 위치
+
+  | 폴더 | 내용 |
+  |---|---|
+  | `data/labels/` | 1차 사람 라벨 |
+  | `data/labels_round2/` | 검수 완료 라벨 (정답) |
+  | `data/labels_ai/run_NNN/` | AI 라벨. 모델·프롬프트를 바꿀 때마다 회차 폴더를 새로 만들고 기존 결과는 덮어쓰지 않는다 |
+
+- 형식 검사: [docs/schema.json](schema.json) (JSON Schema)
+- 파일 구조
+
+  ```json
+  {
+    "doc_id": "form_001",
+    "image": "data/images/form_001.png",
+    "schema_version": "v0.1",
+    "guide_version": "v1.0",
+    "labeler": "human_01",
+    "labeled_at": "2026-12-20T16:30:00+09:00",
+    "fields": {
+      "write_date": {"status": "filled", "raw": "2026년 12월 20일", "normalized": "2026-12-20", "memo": [], "candidates": []},
+      "seal_bottom": {"status": "filled", "value": {"present": true, "kind": "sign", "position": "on_label"}, "memo": ["SIGN_POSITION"], "candidates": []}
+    },
+    "doc_memo": []
+  }
+  ```
+  - `fields`에는 1절의 필드 16개를 모두 넣는다 (은행 확인란 제외). 빈칸도 3.1 구조로 기록한다.
+  - `labeler`는 작업자를 구분하는 ID (`human_01`, AI는 `ai_<모델>` 등), `labeled_at`은 시각과 시간대를 포함한 ISO 8601.
+
+### 5.1 메모 코드 목록
+`memo`와 `doc_memo`에는 아래 코드만 쓴다. 이 목록과 [docs/schema.json](schema.json)의 코드 목록은 항상 같아야 한다 (테스트로 확인).
+
+| 코드 | 뜻 | 출처 |
+|---|---|---|
+| `MISSING_REQUIRED` | 필수 칸이 비었음 | scenarios.md |
+| `FORMAT_MIXED` | 형식이 기준과 다름 | scenarios.md |
+| `PII_EXTRA` | 칸이 요구하지 않은 민감정보 기재 | scenarios.md |
+| `CORRECTED` | 정정한 값을 정답으로 씀 | scenarios.md |
+| `MULTI_CHECK` | 단일 선택 칸에 여러 표시 | scenarios.md |
+| `PLACEHOLDER_OVERLAP` | 인쇄 안내 문구와 손글씨가 겹침 | scenarios.md |
+| `WRONG_FIELD` | 값이 엉뚱한 칸에 적힘 | scenarios.md |
+| `TYPO_SUSPECTED` | 오타로 보이지만 그대로 기록 | scenarios.md |
+| `OUT_OF_BOX` | 글씨가 칸 밖으로 넘침 | scenarios.md |
+| `MARK_VARIANT` | 체크 대신 동그라미, 칸 밖 체크 등 | scenarios.md |
+| `FORBIDDEN_AREA` | 작성 금지 영역에 기재 (범위 밖, 한계로 기록) | scenarios.md |
+| `SIGN_POSITION` | 서명이 정해진 칸 밖에 있음 | scenarios.md |
+| `SCAN_ARTIFACT` | 스캔 중 다른 페이지가 겹쳐 찍힘 | scenarios.md |
+| `AMBIGUOUS` | 판독이 애매해 작성 의도로 기록 | scenarios.md |
+| `ILLEGIBLE` | 원본으로도 판독 불가 | scenarios.md |
+| `DETAIL_EMPTY` | 상세 기재가 필요한 선택지를 골랐지만 상세 내용이 비어 있음 | 라벨링 가이드 G6 (#5) |
+
+- 새로운 오류 유형이 발견되면 먼저 기존 코드로 표현할 수 있는지 확인하고, 표현할 수 없을 때만 목록을 확장한다. 확장할 때는 이 표와 schema.json을 함께 고친다.
+- 원칙(사용자, 2026-12-20): 불확실한 데이터는 허용하되, 정해진 데이터 형식과 분류 기준의 위반은 엄격하게 검증한다.
