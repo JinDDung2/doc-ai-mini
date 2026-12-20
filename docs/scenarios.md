@@ -357,7 +357,7 @@
 
 검토 결과: 다시 씀. 원래 목적이던 촬영 품질(기울기·그림자)은 스캔 과정에서 사라졌고, 대신 작성일이 비어 있다.
 
-정답 예시: write_date는 null + MISSING_REQUIRED. 나머지는 적힌 그대로다. 이미지 품질 실험이 필요하면 같은 종이를 카메라로 기울여 다시 찍어 form_018_photo.jpg로 추가하고, 정답 라벨은 같은 것을 쓴다. addr_work의 raw는 적힌 대로 미란꽃집, 전북특별자치도 전주시 완산구 연습길 6이고, normalized는 base 전북특별자치도 전주시 완산구 연습길 6, detail null, workplace 미란꽃집다.
+정답 예시: write_date는 null + MISSING_REQUIRED. 나머지는 적힌 그대로다. 이미지 품질 실험이 필요하면 같은 종이를 카메라로 기울여 다시 찍어 form_018_photo.jpg로 추가하고, 정답 라벨은 같은 것을 쓴다. addr_work의 raw는 적힌 대로 미란꽃집, 전북특별자치도 전주시 완산구 연습길 6이고, normalized는 base 전북특별자치도 전주시 완산구 연습길 6, detail null, workplace 미란꽃집이다.
 
 ### S19. 유건우 · 어려움
 
